@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Results</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav class="navbar-custom">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-chart-line"></i>
+                Data Analyst Web App
+            </a>
+            <div class="navbar-links">
+                <a href="/" class="nav-link-custom">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="/clean" class="nav-link-custom">
+                    <i class="fas fa-broom"></i> Clean
+                </a>
+                <a href="/summary" class="nav-link-custom">
+                    <i class="fas fa-chart-pie"></i> Summary
+                </a>
+                <a href="/regression" class="nav-link-custom">
+                    <i class="fas fa-line-chart"></i> Regression
+                </a>
+                <a href="/clustering" class="nav-link-custom">
+                    <i class="fas fa-project-diagram"></i> Clustering
+                </a>
+                <a href="/naive_bayes" class="nav-link-custom">
+                    <i class="fas fa-brain"></i> Naive Bayes
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="card-wrapper">
+            <h1 class="page-title gradient-text">
+                <i class="fas fa-chart-area"></i> {{ title }}
+            </h1>
+
+            <!-- Display Tables -->
+            {% if tables %}
+                {% for table in tables %}
+                    <div class="table-container">
+                        {{ table|safe }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Display Results (for ML algorithms) -->
+            {% if results %}
+                <div class="results-section">
+                    {% if results.error %}
+                        <div class="alert-box alert-error">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Error:</strong> {{ results.error }}
+                        </div>
+                    {% else %}
+                        <!-- Regression Results -->
+                        {% if results.r2_score %}
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-bullseye"></i>
+                                    </div>
+                                    <div class="metric-label">R² Score</div>
+                                    <div class="metric-value">{{ results.r2_score }}</div>
+                                    <div class="metric-description">Goodness of Fit</div>
+                                </div>
+
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-ruler"></i>
+                                    </div>
+                                    <div class="metric-label">RMSE</div>
+                                    <div class="metric-value">{{ results.rmse }}</div>
+                                    <div class="metric-description">Prediction Error</div>
+                                </div>
+                            </div>
+
+                            <div class="details-box">
+                                <h3><i class="fas fa-info-circle"></i> Model Details</h3>
+                                <div class="detail-item">
+                                    <span class="detail-label">Target Variable:</span>
+                                    <span class="detail-value">{{ results.target }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Features:</span>
+                                    <span class="detail-value">{{ results.features }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Intercept:</span>
+                                    <span class="detail-value">{{ results.intercept }}</span>
+                                </div>
+                                
+                                <h4 class="mt-4"><i class="fas fa-sliders-h"></i> Feature Coefficients</h4>
+                                <ul class="coefficient-list">
+                                    {% for feature, coef in results.coefficients.items() %}
+                                        <li>
+                                            <strong>{{ feature }}:</strong> 
+                                            <span class="coef-value">{{ coef }}</span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        <!-- Clustering Results -->
+                        {% if results.n_clusters %}
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                    <div class="metric-label">Clusters</div>
+                                    <div class="metric-value">{{ results.n_clusters }}</div>
+                                    <div class="metric-description">K-Means Groups</div>
+                                </div>
+
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-compress"></i>
+                                    </div>
+                                    <div class="metric-label">Inertia</div>
+                                    <div class="metric-value">{{ results.inertia }}</div>
+                                    <div class="metric-description">Cluster Compactness</div>
+                                </div>
+                            </div>
+
+                            <div class="details-box">
+                                <h3><i class="fas fa-info-circle"></i> Cluster Details</h3>
+                                <div class="detail-item">
+                                    <span class="detail-label">Features Used:</span>
+                                    <span class="detail-value">{{ results.features_used }}</span>
+                                </div>
+                                
+                                <h4 class="mt-4"><i class="fas fa-chart-pie"></i> Cluster Distribution</h4>
+                                <div class="cluster-grid">
+                                    {% for cluster, size in results.cluster_sizes.items() %}
+                                        <div class="cluster-item">
+                                            <div class="cluster-badge">Cluster {{ cluster }}</div>
+                                            <div class="cluster-count">{{ size }} points</div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Naive Bayes Results -->
+                        {% if results.accuracy %}
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-percentage"></i>
+                                    </div>
+                                    <div class="metric-label">Accuracy</div>
+                                    <div class="metric-value">{{ results.accuracy_pct }}</div>
+                                    <div class="metric-description">Classification Score</div>
+                                </div>
+
+                                <div class="metric-card">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-crosshairs"></i>
+                                    </div>
+                                    <div class="metric-label">Target</div>
+                                    <div class="metric-value" style="font-size: 1.3rem;">{{ results.target }}</div>
+                                    <div class="metric-description">Predicted Variable</div>
+                                </div>
+                            </div>
+
+                            <div class="details-box">
+                                <h3><i class="fas fa-table"></i> Confusion Matrix</h3>
+                                <div class="confusion-matrix-container">
+                                    <table class="confusion-matrix">
+                                        <thead>
+                                            <tr>
+                                                <th class="matrix-corner"></th>
+                                                {% for class_name in results.class_names %}
+                                                    <th class="matrix-header">{{ class_name }}</th>
+                                                {% endfor %}
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for i in range(results.confusion_matrix|length) %}
+                                                <tr>
+                                                    <th class="matrix-header">{{ results.class_names[i] }}</th>
+                                                    {% for j in range(results.confusion_matrix[i]|length) %}
+                                                        <td class="matrix-cell" style="background: rgba(102, 126, 234, {{ (results.confusion_matrix[i][j] / 20) if results.confusion_matrix[i][j] <= 20 else 1 }});">
+                                                            {{ results.confusion_matrix[i][j] }}
+                                                        </td>
+                                                    {% endfor %}
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <h4 class="mt-4"><i class="fas fa-clipboard-list"></i> Classification Report</h4>
+                                <div class="table-container">
+                                    <table class="report-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Class</th>
+                                                <th>Precision</th>
+                                                <th>Recall</th>
+                                                <th>F1-Score</th>
+                                                <th>Support</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for class_name in results.class_names %}
+                                                <tr>
+                                                    <td><strong>{{ class_name }}</strong></td>
+                                                    <td>{{ "%.3f"|format(results.classification_report[class_name]['precision']) }}</td>
+                                                    <td>{{ "%.3f"|format(results.classification_report[class_name]['recall']) }}</td>
+                                                    <td>{{ "%.3f"|format(results.classification_report[class_name]['f1-score']) }}</td>
+                                                    <td>{{ results.classification_report[class_name]['support'] }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Interpretation Box -->
+                        {% if results.interpretation %}
+                            <div class="interpretation-box">
+                                <h3><i class="fas fa-lightbulb"></i> AI-Powered Insights</h3>
+                                <div class="interpretation-content">
+                                    {{ results.interpretation|safe }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Display Images/Visualizations -->
+            {% if image %}
+                <div class="image-container">
+                    <h3 class="text-center gradient-text mb-4">
+                        <i class="fas fa-image"></i> Visualization
+                    </h3>
+                    <img src="{{ url_for('static', filename=image.split('/')[-1]) }}" 
+                         alt="Analysis Visualization" 
+                         class="result-image">
+                </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="/" class="btn-custom">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="/summary" class="btn-custom">
+                    <i class="fas fa-chart-pie"></i> View Summary
+                </a>
+                <button onclick="window.print()" class="btn-custom">
+                    <i class="fas fa-print"></i> Print Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add animation on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardWrapper = document.querySelector('.card-wrapper');
+            if (cardWrapper) {
+                cardWrapper.style.opacity = '0';
+                setTimeout(() => {
+                    cardWrapper.style.transition = 'opacity 0.6s ease';
+                    cardWrapper.style.opacity = '1';
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
